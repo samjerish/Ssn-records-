@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shree Saraswathi Nagar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg-main: #000000;
+            --bg-card: #0a0a0a;
+            --border-color: #1a1a1a;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-main); 
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .nav-link.active { 
+            color: #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .card-bw {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-bw {
+            background-color: #111111;
+            border: 1px solid #222222;
+            color: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .input-bw:focus {
+            border-color: #ffffff;
+            background-color: #000;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.05);
+        }
+
+        .hidden { display: none; }
+        
+        .currency-highlight {
+            font-weight: 600 !important;
+            color: var(--accent-green) !important; 
+        }
+
+        .status-verified {
+            background-color: #10b981;
+            color: #000;
+        }
+
+        .status-notfound {
+            background-color: #ef4444;
+            color: #fff;
+        }
+
+        .site-footer {
+            padding: 80px 20px;
+            text-align: center;
+            border-top: 1px solid #111;
+            margin-top: 60px;
+        }
+
+        .watermark-text {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            color: #ffffff;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .watermark-subtext {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: #444;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        select option {
+            background: #000;
+            color: #fff;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <header class="pt-16 pb-6 text-center px-4">
+        <h1 class="text-3xl font-black text-white tracking-[0.15em] uppercase">
+            SHREE <span class="mx-2">SARASWATHI</span> <span>NAGAR</span>
+        </h1>
+        
+        <p class="text-slate-400 text-[10px] mt-6 font-bold uppercase tracking-[0.3em] max-w-2xl mx-auto leading-relaxed">
+            Govind Agraharam Circle, Opposite to Ashok Leyland Phase - I, Begapalli Road, Hosur, Tamil Nadu 635126
+        </p>
+        
+        <nav class="mt-12 flex justify-center space-x-10 border-b border-white/10 max-w-xs mx-auto">
+            <button onclick="switchPage('entry')" id="nav-entry" class="nav-link active pb-3 text-[10px] font-black uppercase tracking-widest transition-all">New Entry</button>
+            <button onclick="switchPage('records')" id="nav-records" class="nav-link pb-3 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all">View All Records</button>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        
+        <!-- ENTRY PAGE -->
+        <section id="page-entry" class="max-w-xl mx-auto transition-all duration-300">
+            
+            <!-- MONTHLY SUMMARY CARD -->
+            <div class="mb-8 card-bw rounded-[2.5rem] shadow-xl overflow-hidden">
+                <div class="p-8">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <p id="currentMonthLabel" class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-1">Current Month Collection</p>
+                            <h3 class="text-2xl font-black text-white uppercase tracking-tighter">Collection Summary</h3>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl">
+                            <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="bg-black/40 rounded-2xl p-4 border border-white/5">
+                            <p class="text-[9px] uppercase font-bold text-slate-500 tracking-widest mb-1">Monthly Total</p>
+                            <p id="quickVaultTotal" class="text-xl currency-highlight font-mono">₹0.00</p>
+                        </div>
+                        <div class="bg-black/40 rounded-2xl p-4 border border-white/5">
+                            <p class="text-[9px] uppercase font-bold text-slate-500 tracking-widest mb-1">All-Time Savings</p>
+                            <p id="vaultAllTime" class="text-xl text-white font-mono">₹0.00</p>
+                        </div>
+                    </div>
+
+                    <button onclick="switchPage('records')" class="w-full bg-white text-black py-5 rounded-2xl font-black text-[11px] uppercase tracking-[0.25em] hover:bg-slate-200 transition-all flex items-center justify-center gap-3 group">
+                        Open Detailed Records
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUICK LOOKUP -->
+            <div id="quickLookup" class="hidden mb-8 bg-white border border-white p-6 rounded-3xl text-black">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-black/5 flex items-center justify-center border border-black/10">
+                            <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-widest">Active Member Found</p>
+                            <h4 id="lookupTitle" class="text-lg font-black text-black uppercase">Phase 01 - Plot 105</h4>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase font-bold text-slate-500 tracking-widest">Total Paid</p>
+                        <p id="lookupTotal" class="text-2xl currency-highlight font-mono">₹0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-bw rounded-[2.5rem] p-10 shadow-xl">
+                <header class="mb-10 text-center">
+                    <h2 class="text-2xl font-black text-white tracking-tight uppercase">Association <span>Maintenance</span></h2>
+                    <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Official Entry Portal</p>
+                </header>
+                
+                <form id="recordForm" class="space-y-8">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Phase</label>
+                            <select id="phaseSelect" name="phaseNo" required class="w-full px-5 py-4 input-bw rounded-2xl outline-none appearance-none font-bold">
+                                <option value="" disabled selected>Select</option>
+                                <option value="1">Phase 01</option>
+                                <option value="3">Phase 03</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Plot No</label>
+                            <input type="text" id="plotInput" name="plotNo" required placeholder="105" class="w-full px-5 py-4 input-bw rounded-2xl outline-none font-bold">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center px-1">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Member Name</label>
+                            <span id="lookupStatus" class="hidden text-[9px] font-black px-3 py-1 rounded-lg tracking-wider">VERIFIED</span>
+                        </div>
+                        <input type="text" id="customerInput" name="customerName" required placeholder="Owner/Resident Name" class="w-full px-5 py-4 input-bw rounded-2xl outline-none font-semibold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Billing Month</label>
+                            <select name="month" id="monthSelect" required class="w-full px-5 py-4 input-bw rounded-2xl outline-none text-sm">
+                                <option value="January">January</option><option value="February">February</option><option value="March">March</option>
+                                <option value="April">April</option><option value="May">May</option><option value="June">June</option>
+                                <option value="July">July</option><option value="August">August</option><option value="September">September</option>
+                                <option value="October">October</option><option value="November">November</option><option value="December">December</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Year</label>
+                            <select name="year" id="yearSelect" required class="w-full px-5 py-4 input-bw rounded-2xl outline-none text-sm"></select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Payment Value</label>
+                        <div class="relative">
+                            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-white font-bold">₹</span>
+                            <input type="number" name="amount" required step="0.01" placeholder="0.00" class="w-full pl-10 pr-5 py-5 input-bw rounded-2xl outline-none font-mono text-2xl currency-highlight">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-white text-black py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-200 transition-all active:scale-[0.98]">
+                        Authorize Entry
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- RECORDS PAGE -->
+        <section id="page-records" class="hidden space-y-10">
+            <div class="flex flex-col md:flex-row gap-6 justify-between items-end">
+                <div class="flex-1">
+                    <p class="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em] mb-2">Total Collection Accumulated</p>
+                    <h3 id="vaultTotalAmount" class="text-5xl font-mono currency-highlight leading-none tracking-tighter">₹0.00</h3>
+                </div>
+                <div class="flex gap-4">
+                     <button onclick="switchPage('entry')" class="bg-white/5 text-white px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest border border-white/10 hover:bg-white/10 transition-all">Back</button>
+                     <button onclick="exportToExcel()" class="bg-white text-black px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all flex items-center gap-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Export Excel
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-bw p-8 rounded-3xl space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-1.5 h-4 bg-white rounded-full"></div>
+                    <span class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Filter Collections</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <input type="text" id="filterPlot" placeholder="Search Plot No" class="px-5 py-4 input-bw rounded-xl text-sm outline-none">
+                    <select id="filterPhase" class="px-5 py-4 input-bw rounded-xl text-sm outline-none">
+                        <option value="">All Phases</option>
+                        <option value="1">Phase 1</option>
+                        <option value="3">Phase 3</option>
+                    </select>
+                    <select id="filterMonth" class="px-5 py-4 input-bw rounded-xl text-sm outline-none">
+                        <option value="">All Months</option>
+                        <option>January</option><option>February</option><option>March</option>
+                        <option>April</option><option>May</option><option>June</option>
+                        <option>July</option><option>August</option><option>September</option>
+                        <option>October</option><option>November</option><option>December</option>
+                    </select>
+                    <select id="filterYear" class="px-5 py-4 input-bw rounded-xl text-sm outline-none">
+                        <option value="">All Years</option>
+                        <option>2024</option><option>2025</option><option>2026</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card-bw rounded-3xl overflow-hidden shadow-2xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-white/5 text-slate-400 text-[10px] uppercase font-black tracking-[0.15em] border-b border-white/5">
+                            <tr>
+                                <th class="px-8 py-6">Reference</th>
+                                <th class="px-8 py-6">Period</th>
+                                <th class="px-8 py-6">Member Name</th>
+                                <th class="px-8 py-6 text-right">Value</th>
+                                <th class="px-8 py-6 text-center">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-white/5 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span class="watermark-text">SHREE SARASWATHI NAGAR</span>
+        <span class="watermark-subtext">DEVELOPED BY SAM JERISH D - @COPYRIGHTS RESERVED 2026</span>
+    </footer>
+
+    <script>
+        const ownerDatabase = {
+            "1": { "2": "DHAMODHARAN", "3": "PREMRAJAN", "4": "DHAYANAND/GIRIJA T V/PRADEEP/CHITRA", "5": "BHARATHI VELU", "6": "REVATHI", "7": "EMPTY LAND", "8": "LAKSHMI NARAYANAN (L. VENKATARAGAVAN )", "9": "NEETHI MOHAN", "10": "RAGHUDEV(J. KOPPERUNDEVI)", "11": "Srinivasa reddy - SAHAN)", "12": "EMPTY LAND", "13": "EMPTY LAND", "14": "MEMBERSHIP PENDING(Gowarathalal)/RAVICHANDRAN GOKUL", "15": "C.SIVAKUMAR", "16": "RADHAKRISHNAN", "17": "Building Construction Works", "18": "PREMKUMAR C", "19": "CHIDAMBARAM", "20": "EMPTY LAND", "21": "L. MATHALAI MUTHU", "22": "BAKTHAVACHALAM", "23": "EMPTY LAND", "24": "EMPTY LAND", "25": "EMPTY LAND", "26": "MASANAM-JEYACHANDRAN", "27": "EMPTY LAND", "28": "EMPTY LAND", "29": "M.G. RAJU", "30": "R.SAMPATH KUMAR", "31": "EMPTY LAND", "32": "EMPTY LAND", "188": "Building Construction Works", "189": "GOVINDA RAJ", "190 W": "LAKSHMI DEVIMMA", "190-E": "S.THIYAGARAJAN", "191": "VIKRAM PRAKASH", "192": "REVATHI (MEMBERSHIP PENDING)", "193": "MEMBERSHIP PENDING", "194": "KATHIRVEL.N", "194-A": "YUVARAJ . V", "195": "MEMBERSHIP PENDING", "196": "MUTHU MANIKANDAN", "197": "KALAIMANI", "198": "EMPTY LAND", "199": "EMPTY LAND", "200": "EMPTY LAND", "201": "EMPTY LAND", "202": "EMPTY LAND", "203-E": "Navaneethakrishnan .M", "203-W": "M.MARUTHU PANDI", "204": "EMPTY LAND", "205": "EMPTY LAND", "206": "EMPTY LAND", "207": "N.RAMACHANDRAN", "208": "MUTHU MANIKANDAN R", "209": "S.SILAMBARASAN -SRI VENKATESWARA", "210": "EMPTY LAND", "211": "K.PANDYA DAS -SE" },
+            "3": { "1": "EMPTY LAND", "2": "EMPTY LAND", "3": "MANIVANNAN", "4": "PAPPAYA", "5": "P.SUNDAR", "6": "CHIRTADEVI PRABHU", "7": "A J HAMEED", "8": "BALAJI", "9": "G.K.MOHAN", "10": "S.PUNNIA KODI", "11": "M.JEYA KUMAR", "12": "J.ARUN", "13": "LIC LOAN BUILDING", "14": "SRINIVAS REDDY", "15": "DEVI ARUN(SATHISH KUMAR K)", "16": "PARANTHAMAN", "17": "EMPTY LAND", "18": "UTHIRAPATHY", "19": "M.ARAVINTH", "20": "VISWANATHAN (PREMAVATHY)", "21": "PANDIAN", "22": "ANANDKUMAR R", "23": "G.PALANISAMY", "24": "N.MALAI SAMY", "24-A": "Building Construction Works", "25": "HARI RAMKUMAR", "125": "SENTHILKUMAR", "126": "RAJESH(MANOHARAN)", "127": "P.A.KRISHNAN", "128": "EMPTY LAND", "129": "EMPTY LAND", "130": "EMPTY LAND", "131": "VIJAYAKUMARAN(UMA MOHAN)", "132": "BALAMURUGAN-(SHAMILI MANOHARAN", "133": "EMPTY LAND", "134": "EMPTY LAND", "135": "EMPTY LAND", "136": "EMPTY LAND", "137": "EMPTY LAND", "138": "BALAJI", "139": "EMPTY LAND", "140": "AMRESH RAMASAMY", "141": "EMPTY LAND", "142": "KALLESH", "143": "EMPTY LAND", "144": "EMPTY LAND", "145": "EMPTY LAND", "146": "KARTHIGESAN", "147": "K.S.PRAVEEN", "148": "J R NIJIN(J JABA JUSTINJAMES)", "149": "DURAISAMY", "150": "MURUGESAN CHANDRA", "151": "NISHANTH", "152": "JAGAN SP", "153": "EMPTY LAND", "154": "EMPTY LAND", "155": "SRINIVAS REDDY M", "156": "EMPTY LAND", "157": "EMPTY LAND" }
+        };
+
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        let db = [];
+
+        const phaseSelect = document.getElementById('phaseSelect');
+        const plotInput = document.getElementById('plotInput');
+        const customerInput = document.getElementById('customerInput');
+        const lookupStatus = document.getElementById('lookupStatus');
+        const quickLookup = document.getElementById('quickLookup');
+        const quickVaultTotal = document.getElementById('quickVaultTotal');
+        const vaultAllTime = document.getElementById('vaultAllTime');
+        const currentMonthLabel = document.getElementById('currentMonthLabel');
+
+        function autoLookup() {
+            const phase = phaseSelect.value;
+            const plotRaw = plotInput.value.trim().toUpperCase();
+            
+            if (!phase || !plotRaw) { 
+                lookupStatus.classList.add('hidden'); 
+            } else {
+                lookupStatus.classList.remove('hidden');
+                const registeredName = ownerDatabase[phase]?.[plotRaw];
+                if (registeredName) {
+                    customerInput.value = registeredName;
+                    lookupStatus.innerText = "VERIFIED";
+                    lookupStatus.classList.remove('status-notfound');
+                    lookupStatus.classList.add('status-verified');
+                } else {
+                    lookupStatus.innerText = "NOT FOUND";
+                    lookupStatus.classList.remove('status-verified');
+                    lookupStatus.classList.add('status-notfound');
+                }
+            }
+
+            const plotRecords = db.filter(r => r.phaseNo === phase && r.plotNo === plotRaw);
+            if (plotRecords.length > 0) {
+                const total = plotRecords.reduce((sum, r) => sum + r.amount, 0);
+                document.getElementById('lookupTitle').innerText = `Phase ${phase} - Plot ${plotRaw}`;
+                document.getElementById('lookupTotal').innerText = `₹${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+                quickLookup.classList.remove('hidden');
+            } else { 
+                quickLookup.classList.add('hidden'); 
+            }
+        }
+
+        function updateQuickVault() {
+            const now = new Date();
+            const curMonth = monthNames[now.getMonth()];
+            const curYear = now.getFullYear().toString();
+            if (curMonth === "March" && curYear === "2026") {
+                currentMonthLabel.innerHTML = `<span class="text-[#10b981]">${curMonth} ${curYear} Collection</span>`;
+            } else {
+                currentMonthLabel.innerText = `${curMonth} ${curYear} Collection`;
+            }
+            const monthlyFiltered = db.filter(r => r.month === curMonth && r.year === curYear);
+            const monthlyTotal = monthlyFiltered.reduce((sum, r) => sum + r.amount, 0);
+            const allTimeTotal = db.reduce((sum, r) => sum + r.amount, 0);
+            quickVaultTotal.innerText = `₹${monthlyTotal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            vaultAllTime.innerText = `₹${allTimeTotal.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        }
+
+        phaseSelect.addEventListener('change', autoLookup);
+        plotInput.addEventListener('input', autoLookup);
+
+        function setupDefaults() {
+            const now = new Date();
+            const yearSelect = document.getElementById('yearSelect');
+            const monthSelect = document.getElementById('monthSelect');
+            yearSelect.innerHTML = "";
+            for(let i=2024; i<=2030; i++) {
+                let opt = document.createElement('option');
+                opt.value = i; opt.innerHTML = i;
+                yearSelect.appendChild(opt);
+            }
+            yearSelect.value = now.getFullYear();
+            monthSelect.value = monthNames[now.getMonth()];
+        }
+        setupDefaults();
+
+        function switchPage(page) {
+            document.getElementById('page-entry').classList.toggle('hidden', page !== 'entry');
+            document.getElementById('page-records').classList.toggle('hidden', page !== 'records');
+            document.getElementById('nav-entry').classList.toggle('active', page === 'entry');
+            
+            const navRecords = document.getElementById('nav-records');
+            const navEntry = document.getElementById('nav-entry');
+            if(page === 'records') {
+                navRecords.classList.add('active', 'text-white');
+                navRecords.classList.remove('text-slate-500');
+                navEntry.classList.remove('active', 'text-white');
+                navEntry.classList.add('text-slate-500');
+                renderTable();
+            } else {
+                navEntry.classList.add('active', 'text-white');
+                navEntry.classList.remove('text-slate-500');
+                navRecords.classList.remove('active', 'text-white');
+                navRecords.classList.add('text-slate-500');
+                updateQuickVault();
+            }
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        document.getElementById('recordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const entry = Object.fromEntries(formData.entries());
+            entry.id = Date.now();
+            entry.amount = parseFloat(entry.amount);
+            db.unshift(entry);
+            this.reset();
+            setupDefaults();
+            lookupStatus.classList.add('hidden');
+            quickLookup.classList.add('hidden');
+            updateQuickVault();
+        });
+
+        function renderTable() {
+            const body = document.getElementById('tableBody');
+            const vaultTotal = document.getElementById('vaultTotalAmount');
+            const filtered = db.filter(r => {
+                const matchPlot = r.plotNo.toLowerCase().includes(document.getElementById('filterPlot').value.toLowerCase());
+                const matchPhase = !document.getElementById('filterPhase').value || r.phaseNo === document.getElementById('filterPhase').value;
+                const matchMonth = !document.getElementById('filterMonth').value || r.month === document.getElementById('filterMonth').value;
+                const matchYear = !document.getElementById('filterYear').value || r.year === document.getElementById('filterYear').value;
+                return matchPlot && matchPhase && matchMonth && matchYear;
+            });
+            const totalSum = filtered.reduce((sum, r) => sum + r.amount, 0);
+            vaultTotal.innerText = `₹${totalSum.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            if (filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" class="px-8 py-20 text-center text-slate-500 font-medium">No records found.</td></tr>`;
+                return;
+            }
+            body.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-white/5 transition-colors group">
+                    <td class="px-8 py-6">
+                        <div class="font-bold text-white uppercase tracking-tight">Phase ${r.phaseNo}</div>
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.1em]">Plot ID: ${r.plotNo}</div>
+                    </td>
+                    <td class="px-8 py-6">
+                        <span class="bg-white/10 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider">${r.month} ${r.year}</span>
+                    </td>
+                    <td class="px-8 py-6 font-semibold text-white">${r.customerName}</td>
+                    <td class="px-8 py-6 text-right font-mono currency-highlight text-lg">₹${r.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                    <td class="px-8 py-6 text-center">
+                        <button onclick="deleteEntry(${r.id})" class="text-slate-400 hover:text-white transition-all p-2 text-[10px] font-black uppercase tracking-widest bg-white/5 rounded-lg">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteEntry(id) {
+            db = db.filter(r => r.id !== id);
+            renderTable();
+            updateQuickVault();
+        }
+
+        function exportToExcel() {
+            if (db.length === 0) return;
+            const exportData = db.map(r => ({
+                "Phase": `Phase 0${r.phaseNo}`,
+                "Plot No": r.plotNo,
+                "Member Name": r.customerName,
+                "Month": r.month,
+                "Year": r.year,
+                "Amount Paid (INR)": r.amount
+            }));
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            worksheet['!cols'] = [{ wch: 15 }, { wch: 12 }, { wch: 35 }, { wch: 15 }, { wch: 10 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Maintenance Ledger");
+            XLSX.writeFile(workbook, `SSN_Maintenance_Records_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
+        }
+
+        ['filterPlot', 'filterPhase', 'filterMonth', 'filterYear'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderTable);
+        });
+
+        updateQuickVault();
+    </script>
+</body>
+</html>
